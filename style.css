@@ -1,0 +1,60 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap');
+
+/* MASQUAGE COMPLET DU MARQUAGE STREAMLIT */
+#MainMenu {visibility: hidden;}
+footer {visibility: hidden;}
+header {visibility: hidden;}
+.viewerBadge_container__1QSob {display: none !important;}
+button[title="View source"] {display: none;}
+
+/* BASE */
+.stApp { 
+    background-color: #0e1117; 
+    color: #e0e0e0; 
+    font-family: 'Inter', sans-serif; 
+}
+
+/* TYPOGRAPHIE LUMINENSE */
+.welcome-title { 
+    text-align: center; font-size: 48px; font-weight: 800; color: #ffffff; 
+    text-shadow: 0 0 20px rgba(194, 168, 120, 0.4); margin-top: 50px; 
+}
+
+.welcome-sub { 
+    text-align: center; color: #666; font-size: 14px; letter-spacing: 2px; margin-bottom: 40px; 
+}
+
+/* BOUTONS NAVIGATION */
+.stButton>button { 
+    background-color: transparent; color: #888; border: none; 
+    font-size: 13px; font-weight: 600; letter-spacing: 1px; transition: 0.3s; 
+}
+
+.stButton>button:hover { 
+    color: #c2a878; background-color: transparent; 
+}
+
+/* BOUTONS ACTION (SIMULATION) */
+div.stButton > button:first-child {
+    background-color: rgba(194, 168, 120, 0.1);
+    border: 1px solid #c2a878;
+    color: #c2a878;
+}
+
+/* ANALYST REPORT BOX */
+.analyst-box { 
+    border-left: 2px solid #c2a878; 
+    padding: 20px; 
+    color: #a3a3a3; 
+    font-style: italic; 
+    font-size: 14px; 
+    background-color: rgba(255, 255, 255, 0.02);
+    margin-top: 20px;
+    border-bottom: 1px solid #222;
+}
+
+.glow-line { 
+    height: 1px; 
+    background: linear-gradient(90deg, transparent, #333, transparent); 
+    margin: 30px 0; 
+}
