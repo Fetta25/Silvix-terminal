@@ -1,60 +1,151 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap");
 
-/* MASQUAGE COMPLET DU MARQUAGE STREAMLIT */
-#MainMenu {visibility: hidden;}
-footer {visibility: hidden;}
-header {visibility: hidden;}
-.viewerBadge_container__1QSob {display: none !important;}
-button[title="View source"] {display: none;}
+/*  NETTOYAGE STREAMLIT */
+#MainMenu {
+  visibility: hidden;
+}
+footer {
+  visibility: hidden;
+}
+header {
+  visibility: hidden;
+}
+.viewerBadge_container__1QSob {
+  display: none !important;
+}
 
 /* BASE */
-.stApp { 
-    background-color: #0e1117; 
-    color: #e0e0e0; 
-    font-family: 'Inter', sans-serif; 
+.stApp {
+  background-color: #0e1117;
+  color: #e0e0e0;
+  font-family: "Inter", sans-serif;
 }
 
-/* TYPOGRAPHIE LUMINENSE */
-.welcome-title { 
-    text-align: center; font-size: 48px; font-weight: 800; color: #ffffff; 
-    text-shadow: 0 0 20px rgba(194, 168, 120, 0.4); margin-top: 50px; 
+/* 3. TITRE BIENVENUE : EFFET CHROME / MÉTAL LUMINEUX */
+.welcome-title {
+  text-align: center;
+  font-size: 56px;
+  font-weight: 800;
+  margin-top: 50px;
+  letter-spacing: -1px;
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #f0f0f0 40%,
+    #a0a0a0 60%,
+    #ffffff 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.4));
 }
 
-.welcome-sub { 
-    text-align: center; color: #666; font-size: 14px; letter-spacing: 2px; margin-bottom: 40px; 
+.welcome-sub {
+  text-align: center;
+  color: #888;
+  font-size: 15px;
+  letter-spacing: 3px;
+  margin-bottom: 50px;
+  text-transform: uppercase;
 }
 
-/* BOUTONS NAVIGATION */
-.stButton>button { 
-    background-color: transparent; color: #888; border: none; 
-    font-size: 13px; font-weight: 600; letter-spacing: 1px; transition: 0.3s; 
+/* STYLE GLOBAL DES BOUTONS */
+.stButton > button {
+  width: 100% !important;
+  height: 60px !important;
+
+  /* Fond plus propre et moderne */
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.04),
+    rgba(255, 255, 255, 0.01)
+  ) !important;
+
+  /* Couleur texte silver */
+  color: #d1d5db !important;
+
+  /* Bordure subtle */
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  letter-spacing: 1px;
+
+  border-radius: 8px !important;
+
+  /* Effet glass + profondeur */
+  backdrop-filter: blur(6px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+
+  transition: all 0.25s ease;
 }
 
-.stButton>button:hover { 
-    color: #c2a878; background-color: transparent; 
+/* HOVER  */
+.stButton > button:hover {
+  color: #ffffff !important;
+
+  border-color: rgba(180, 200, 255, 0.4) !important;
+
+  background: linear-gradient(
+    145deg,
+    rgba(180, 200, 255, 0.12),
+    rgba(255, 255, 255, 0.03)
+  ) !important;
+
+  box-shadow: 0 0 15px rgba(180, 200, 255, 0.15);
+
+  transform: translateY(-2px);
 }
 
-/* BOUTONS ACTION (SIMULATION) */
-div.stButton > button:first-child {
-    background-color: rgba(194, 168, 120, 0.1);
-    border: 1px solid #c2a878;
-    color: #c2a878;
+/* LEEE CLICK */
+.stButton > button:active {
+  transform: scale(0.96);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/*  BOUTON RAFRAICHIR  */
+div[data-testid="column"]:nth-child(3) .stButton > button {
+  color: #e6d3a3 !important;
+
+  border: 1.5px solid rgba(230, 211, 163, 0.5) !important;
+
+  background: linear-gradient(
+    145deg,
+    rgba(230, 211, 163, 0.08),
+    rgba(230, 211, 163, 0.02)
+  ) !important;
+
+  box-shadow: 0 0 12px rgba(230, 211, 163, 0.15);
+}
+
+/* Hover GOLD */
+div[data-testid="column"]:nth-child(3) .stButton > button:hover {
+  background: linear-gradient(145deg, #e6d3a3, #c2a878) !important;
+
+  color: #0e1117 !important;
+
+  box-shadow: 0 0 25px rgba(230, 211, 163, 0.4);
 }
 
 /* ANALYST REPORT BOX */
-.analyst-box { 
-    border-left: 2px solid #c2a878; 
-    padding: 20px; 
-    color: #a3a3a3; 
-    font-style: italic; 
-    font-size: 14px; 
-    background-color: rgba(255, 255, 255, 0.02);
-    margin-top: 20px;
-    border-bottom: 1px solid #222;
+.analyst-box {
+  border-left: 3px solid #c2a878;
+  padding: 25px;
+  color: #b0b0b0;
+  font-style: italic;
+  font-size: 15px;
+  background-color: rgba(255, 255, 255, 0.01);
+  margin-top: 25px;
 }
 
-.glow-line { 
-    height: 1px; 
-    background: linear-gradient(90deg, transparent, #333, transparent); 
-    margin: 30px 0; 
+/* LIGNE D'ÉCLAT */
+.glow-line {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(194, 168, 120, 0.3),
+    transparent
+  );
+  margin: 40px 0;
 }

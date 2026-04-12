@@ -7,10 +7,10 @@ import plotly.graph_objects as go
 from datetime import datetime
 import os
 
-# --- 1. CONFIGURATION (LOGO ET ONGLET) ---
+# CONFIGURATION LOGO ET ONGLET 
 logo_path = "images/logo.png"
 st.set_page_config(
-    page_title="Silvix | Terminal Stratégique",
+    page_title="Silvix Terminal",
     page_icon=logo_path if os.path.exists(logo_path) else "📈",
     layout="wide",
     initial_sidebar_state="collapsed"
@@ -23,17 +23,16 @@ try:
 except:
     pass
 
-# --- 2. MOTEUR DE DONNÉES (FORCE LE NETTOYAGE DES COLONNES) ---
+# MOTEUR DE DONNÉES (POUR FORCER LE NETTOYAGE DES COLONNES) 
 @st.cache_data(ttl=3600)
 def load_all_data(tickers):
     all_series = []
     for t in tickers:
         try:
-            df = yf.download(t, start="2021-01-01", progress=False, auto_adjust=True)
+            df = yf.download(t, start="2019-01-01", progress=False, auto_adjust=True)
             if not df.empty:
-                # On extrait la colonne Close et on FORCE son nom à être le ticker (string simple)
                 series = df['Close'].copy()
-                if isinstance(series, pd.DataFrame): # Sécurité si yfinance renvoie un DF
+                if isinstance(series, pd.DataFrame): 
                     series = series.iloc[:, 0]
                 series.name = str(t)
                 all_series.append(series)
@@ -41,17 +40,15 @@ def load_all_data(tickers):
     
     if not all_series: return pd.DataFrame()
     
-    # Fusion des séries en un DataFrame propre
     final_df = pd.concat(all_series, axis=1).ffill().dropna()
-    # Nettoyage final des noms de colonnes pour éviter les tuples
     final_df.columns = [str(c) for c in final_df.columns]
     return final_df
 
-# --- NAVIGATION ---
+# LA NAVIGATION 
 if 'page' not in st.session_state: st.session_state.page = "MARKET"
 if 'user_poids' not in st.session_state: st.session_state.user_poids = None
 
-# --- 3. HEADER ---
+#  HEADER 
 t_col1, t_col2, t_col3 = st.columns([1, 3, 1])
 with t_col1:
     if os.path.exists(logo_path): st.image(logo_path, width=220)
@@ -59,28 +56,30 @@ with t_col1:
 
 with t_col2:
     n1, n2, n3, n4 = st.columns(4)
-    if n1.button("DASHBOARD MARCHÉ"): st.session_state.page = "MARKET"
+    if n1.button("TABLEAU DE BORD DU MARCHÉ"): st.session_state.page = "MARKET"
     if n2.button("MON PORTEFEUILLE"): st.session_state.page = "PORTFOLIO"
-    if n3.button("PROJECTIONS FUTURES"): st.session_state.page = "PROJECTION"
-    if n4.button("OPTIMISATION QUANT"): st.session_state.page = "OPTIM"
+    if n3.button("PRÉVISIONS DU MARCHÉ"): st.session_state.page = "PROJECTION"
+    if n4.button("OPTIMISATION QUANTITATIVE"): st.session_state.page = "OPTIM"
 
 with t_col3:
-    if st.button("RAFRAÎCHIR", use_container_width=True):
-        st.cache_data.clear()
-        st.rerun()
+    #  Affichage du bouton Refresh uniquement sur MARKET
+    if st.session_state.page == "MARKET":
+        if st.button("RAFRAÎCHIR", use_container_width=True):
+            st.cache_data.clear()
+            st.rerun()
 
 st.markdown('<div class="glow-line"></div>', unsafe_allow_html=True)
 
-# --- LISTE DES ACTIFS ---
+# LISTE DES ACTIFS
 ASSETS_POOL = [
     "AAPL", "MSFT", "GOOGL", "AMZN", "TSLA", "NVDA", "META", "NFLX", "ADBE", "PYPL",
     "BTC-USD", "ETH-USD", "GC=F", "SI=F", "CL=F", "^GSPC", "^IXIC", "^FCHI", "EURUSD=X"
 ]
 
-# --- PAGE 1 : MARCHÉ ---
+# PAGE 1 : MARCHÉ 
 if st.session_state.page == "MARKET":
     st.markdown('<div class="welcome-title">BIENVENUE SUR SILVIX</div>', unsafe_allow_html=True)
-    st.markdown('<div class="welcome-sub">TERMINAL DE SURVEILLANCE STRATÉGIQUE DES MARCHÉS</div>', unsafe_allow_html=True)
+    st.markdown("<div class='welcome-sub'>Platforme d'analyse financière</div>", unsafe_allow_html=True)
     selected_mkt = st.multiselect("Analyse comparative", ASSETS_POOL, default=["^GSPC", "BTC-USD", "GC=F"])
     df_mkt = load_all_data(selected_mkt)
     if not df_mkt.empty:
@@ -89,19 +88,18 @@ if st.session_state.page == "MARKET":
         st.plotly_chart(fig, use_container_width=True)
         st.markdown('<div class="analyst-box">Analyse : La performance relative permet d’évaluer la force du momentum des actifs sélectionnés par rapport à l’indice de référence (^GSPC).</div>', unsafe_allow_html=True)
 
-# --- PAGE 2 : PORTEFEUILLE ---
+# LA PAGE 2 : PORTEFEUILLE
 elif st.session_state.page == "PORTFOLIO":
-    st.subheader("Analyse de la Stratégie d'Allocation")
+    st.subheader("Stratégie d'allocation")
     c_side, c_main = st.columns([1, 2.5])
     
     with c_side:
-        capital = st.number_input("Capital Initial ($)", value=10000, step=1000)
-        selection = st.multiselect("Sélection d'Actifs", ASSETS_POOL, default=["AAPL", "TSLA", "BTC-USD", "^GSPC"])
+        capital = st.number_input("Capital initial ($)", value=10000, step=1000)
+        selection = st.multiselect(" Actifs sélectionnés", ASSETS_POOL, default=["AAPL", "TSLA", "BTC-USD", "^GSPC"])
         
-        # Saisie des poids dans un dictionnaire
         poids_saisis = {}
         for a in selection:
-            val = st.number_input(f"Allocation {a} (%)", min_value=0, max_value=100, value=100//len(selection), key=f"inp_{a}")
+            val = st.number_input(f"{a} (%)", min_value=0, max_value=100, value=100//len(selection), key=f"inp_{a}")
             poids_saisis[str(a)] = val
         
         total_p = sum(poids_saisis.values())
@@ -109,14 +107,11 @@ elif st.session_state.page == "PORTFOLIO":
             st.error(f"Erreur d'allocation : {total_p}% (Doit faire 100%)")
             st.stop()
 
-    # Calculs avec synchronisation blindée
     df_p = load_all_data(selection)
     if not df_p.empty:
-        # On ne garde que les tickers qui ont réellement des données
         assets_actifs = df_p.columns.tolist()
         w_final = np.array([poids_saisis[a] for a in assets_actifs]) / 100
         
-        # Sauvegarde pour les autres onglets
         st.session_state.user_poids = w_final
         st.session_state.user_assets = assets_actifs
         st.session_state.capital = capital
@@ -134,25 +129,25 @@ elif st.session_state.page == "PORTFOLIO":
             m1.metric("RENDEMENT ANNUEL", f"{ann_ret:.2%}")
             m2.metric("VOLATILITÉ ANNUELLE", f"{ann_vol:.2%}")
             m3.metric("RATIO DE SHARPE", f"{sharpe:.2f}")
-            m4.metric("VaR 95% (1J)", f"{var_95:,.0f} $")
+            m4.metric("VaR  (95%, 1 jour)", f"{var_95:,.0f} $")
 
             st.plotly_chart(px.area(cum_ret*capital, title="Analyse de la Croissance du Capital (Backtest)", template="plotly_dark").update_traces(line_color='#c2a878', fillcolor='rgba(194, 168, 120, 0.1)'), use_container_width=True)
-            st.markdown(f'<div class="analyst-box">Rapport : Votre capital de {capital}$ aurait atteint {cum_ret.iloc[-1]*capital:,.0f}$ sur la période sélectionnée. La perte maximale enregistrée est de {max_dd:.2%}.</div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="analyst-box">Rapport : Un capital initial de {capital}$ aurait atteint {cum_ret.iloc[-1]*capital:,.0f}$ sur la période analysée. La perte maximale observrée est de {max_dd:.2%}.</div>', unsafe_allow_html=True)
             
             cl, cr = st.columns(2)
             with cl: st.plotly_chart(px.pie(names=assets_actifs, values=w_final, hole=.6, title="Répartition", template="plotly_dark", color_discrete_sequence=px.colors.sequential.Oryel), use_container_width=True)
             with cr: st.plotly_chart(px.imshow(rets.corr(), text_auto=".2f", title="Matrice de Corrélation", template="plotly_dark", color_continuous_scale="RdBu_r"), use_container_width=True)
 
-# --- PAGE 3 : PROJECTION ---
+# PAGE 3 : PROJECTION 
 elif st.session_state.page == "PROJECTION":
     st.subheader("Simulation de Monte Carlo")
     if st.session_state.user_poids is None: st.warning("Veuillez configurer votre portefeuille d'abord."); st.stop()
     
     col_f1, col_f2 = st.columns(2)
-    n_traj = col_f1.number_input("Nombre de trajectoires", min_value=100, max_value=10000, value=1000, step=500)
-    target = col_f2.number_input("Objectif de gain ($)", value=2000)
+    n_traj = col_f1.number_input("Nombre de simulations", min_value=100, max_value=10000, value=1000, step=500)
+    target = col_f2.number_input("Objectif de rendement ($)", value=2000)
 
-    if st.button("EXÉCUTER LA PROJECTION"):
+    if st.button("LANCER LA SIMULATION"):
         df_f = load_all_data(st.session_state.user_assets)
         r_f = (df_f.pct_change().dropna() * st.session_state.user_poids).sum(axis=1)
         sims = np.zeros((252, n_traj)); sims[0] = st.session_state.capital
@@ -164,7 +159,7 @@ elif st.session_state.page == "PROJECTION":
         st.plotly_chart(fig_mc, use_container_width=True)
         st.success(f"Probabilité d'atteindre l'objectif : {(sims[-1] >= st.session_state.capital + target).sum() / n_traj:.2%}")
 
-# --- PAGE 4 : OPTIMISATION ---
+# PAGE 4 : OPTIMISATION 
 elif st.session_state.page == "OPTIM":
     st.subheader("Optimisation de Markowitz")
     if st.session_state.user_poids is None: st.warning("Veuillez d'abord configurer une stratégie."); st.stop()
@@ -199,6 +194,6 @@ elif st.session_state.page == "OPTIM":
         for i, a in enumerate(st.session_state.user_assets): 
             cols[i].metric(f"Idéal {a}", f"{best_w_final[i]:.1%}")
 
-# --- FOOTER ---
+# LEFOOTER 
 st.markdown('<div class="glow-line"></div>', unsafe_allow_html=True)
-st.markdown(f'<div style="text-align:center; color:#444; font-size:11px; padding-bottom:30px;">© 2026 SILVIX TERMINAL | INSTITUTIONAL DATA SYSTEM | DESIGNED BY ALI AMAR FETTA</div>', unsafe_allow_html=True)
+st.markdown(f"<div style='text-align:center; color:#444; font-size:11px; padding-bottom:30px;'>© 2026 SILVIX TERMINAL | PLATFORME D'ANALYSE FINANCIÉRE | CONÇU PAR ALI AMAR FETTA</div>", unsafe_allow_html=True)
