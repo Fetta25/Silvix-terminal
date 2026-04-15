@@ -1,40 +1,26 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap");
 
-/*  NETTOYAGE STREAMLIT */
-#MainMenu {
-  visibility: hidden;
-}
-footer {
-  visibility: hidden;
-}
-header {
-  visibility: hidden;
-}
-.viewerBadge_container__1QSob {
-  display: none !important;
-}
+/* 1. NETTOYAGE STREAMLIT */
+#MainMenu { visibility: hidden; }
+footer { visibility: hidden; }
+header { visibility: hidden; }
+.viewerBadge_container__1QSob { display: none !important; }
 
-/* BASE */
+/* 2. BASE */
 .stApp {
   background-color: #0e1117;
   color: #e0e0e0;
   font-family: "Inter", sans-serif;
 }
 
-/* 3. TITRE BIENVENUE : EFFET CHROME / MÉTAL LUMINEUX */
+/* 3. TITRE BIENVENUE MÉTALLIQUE LUMINEUX */
 .welcome-title {
   text-align: center;
   font-size: 56px;
   font-weight: 800;
   margin-top: 50px;
   letter-spacing: -1px;
-  background: linear-gradient(
-    180deg,
-    #ffffff 0%,
-    #f0f0f0 40%,
-    #a0a0a0 60%,
-    #ffffff 100%
-  );
+  background: linear-gradient(180deg, #ffffff 0%, #f0f0f0 40%, #a0a0a0 60%, #ffffff 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.4));
@@ -49,85 +35,63 @@ header {
   text-transform: uppercase;
 }
 
-/* STYLE GLOBAL DES BOUTONS */
+/* 4. BOUTONS : TAILLE UNIFIÉE ET HOVER DU DÉBUT */
 .stButton > button {
   width: 100% !important;
-  height: 60px !important;
-
-  /* Fond plus propre et moderne */
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.04),
-    rgba(255, 255, 255, 0.01)
-  ) !important;
-
-  /* Couleur texte silver */
-  color: #d1d5db !important;
-
-  /* Bordure subtle */
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-
+  height: 60px !important; /* Taille fixe pour tous */
+  background-color: transparent !important; 
+  color: #888 !important; 
+  border: none !important;
   font-size: 14px !important;
   font-weight: 600 !important;
   letter-spacing: 1px;
-
-  border-radius: 8px !important;
-
-  /* Effet glass + profondeur */
-  backdrop-filter: blur(6px);
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-
-  transition: all 0.25s ease;
+  transition: all 0.3s ease;
 }
 
-/* HOVER  */
+/* Effet Hover (Survol) - Retour au style Sable du début */
 .stButton > button:hover {
-  color: #ffffff !important;
-
-  border-color: rgba(180, 200, 255, 0.4) !important;
-
-  background: linear-gradient(
-    145deg,
-    rgba(180, 200, 255, 0.12),
-    rgba(255, 255, 255, 0.03)
-  ) !important;
-
-  box-shadow: 0 0 15px rgba(180, 200, 255, 0.15);
-
+  color: #c2a878 !important; 
+  background-color: transparent !important;
   transform: translateY(-2px);
 }
 
-/* LEEE CLICK */
+/* Effet Click (Enfoncement) */
 .stButton > button:active {
   transform: scale(0.96);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  transition: 0.1s;
 }
 
-/*  BOUTON RAFRAICHIR  */
+/* 5. BOUTON RAFRAÎCHIR : DÉMARQUAGE SPÉCIFIQUE */
 div[data-testid="column"]:nth-child(3) .stButton > button {
-  color: #e6d3a3 !important;
-
-  border: 1.5px solid rgba(230, 211, 163, 0.5) !important;
-
-  background: linear-gradient(
-    145deg,
-    rgba(230, 211, 163, 0.08),
-    rgba(230, 211, 163, 0.02)
-  ) !important;
-
-  box-shadow: 0 0 12px rgba(230, 211, 163, 0.15);
+  border: 1px solid #333 !important; /* Bordure visible pour le différencier */
+  color: #c2a878 !important;
 }
 
-/* Hover GOLD */
 div[data-testid="column"]:nth-child(3) .stButton > button:hover {
-  background: linear-gradient(145deg, #e6d3a3, #c2a878) !important;
-
-  color: #0e1117 !important;
-
-  box-shadow: 0 0 25px rgba(230, 211, 163, 0.4);
+  border-color: #c2a878 !important;
+  background-color: rgba(194, 168, 120, 0.05) !important;
 }
 
-/* ANALYST REPORT BOX */
+/* 6. FIX LISIBILITÉ DES METRICS (ÉVITE LE ...) */
+div[data-testid="stMetricLabel"] > div {
+    font-size: 0.75rem !important;
+    white-space: nowrap !important;
+    text-overflow: unset !important;
+}
+div[data-testid="stMetricValue"] > div {
+    font-size: 1.5rem !important;
+    font-weight: 700 !important;
+}
+
+/* 7. TITRE SECTION PETIT */
+.small-header {
+    font-size: 17px !important;
+    font-weight: 600 !important;
+    color: #ffffff;
+    margin-bottom: 10px;
+}
+
+/* 8. ANALYST REPORT BOX */
 .analyst-box {
   border-left: 3px solid #c2a878;
   padding: 25px;
@@ -135,17 +99,12 @@ div[data-testid="column"]:nth-child(3) .stButton > button:hover {
   font-style: italic;
   font-size: 15px;
   background-color: rgba(255, 255, 255, 0.01);
-  margin-top: 25px;
+  margin-top: 15px;
 }
 
-/* LIGNE D'ÉCLAT */
+/* 9. LIGNE D'ÉCLAT */
 .glow-line {
   height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(194, 168, 120, 0.3),
-    transparent
-  );
+  background: linear-gradient(90deg, transparent, rgba(194, 168, 120, 0.3), transparent);
   margin: 40px 0;
 }
