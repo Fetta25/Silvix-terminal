@@ -28,14 +28,19 @@ except:
 def create_pdf(cap, rend, vol, sha, var, m_dd, weights, assets, note):
     pdf = FPDF()
     pdf.add_page()
+    
+    # Header Silvix
     pdf.set_fill_color(30, 30, 30)
     pdf.rect(0, 0, 210, 40, 'F')
     pdf.set_font("Arial", 'B', 24)
     pdf.set_text_color(194, 168, 120)
     pdf.text(10, 25, "SILVIX TERMINAL")
+    
     pdf.set_font("Arial", '', 10)
     pdf.set_text_color(150, 150, 150)
     pdf.text(10, 32, f"RAPPORT D'ANALYSE STRATEGIQUE - {datetime.now().strftime('%d/%m/%Y %H:%M')}")
+    
+    # Section 1 : Performance
     pdf.set_y(50)
     pdf.set_text_color(0, 0, 0)
     pdf.set_font("Arial", 'B', 16)
@@ -48,6 +53,8 @@ def create_pdf(cap, rend, vol, sha, var, m_dd, weights, assets, note):
     pdf.cell(0, 10, f"Ratio de Sharpe : {sha:.2f}", 0, 1)
     pdf.cell(0, 10, f"Value at Risk (1j) : {var:,.0f} $", 0, 1)
     pdf.cell(0, 10, f"Pire chute historique (Max DD) : {m_dd:.2%}", 0, 1)
+    
+    # Section 2 : Allocation
     pdf.ln(10)
     pdf.set_font("Arial", 'B', 16)
     pdf.cell(0, 10, "2. ALLOCATION DES ACTIFS", 0, 1, 'L')
@@ -55,12 +62,21 @@ def create_pdf(cap, rend, vol, sha, var, m_dd, weights, assets, note):
     pdf.ln(5)
     for a, w in zip(assets, weights):
         pdf.cell(0, 8, f"- {a} : {w:.1%}", 0, 1)
+    
+    # Section 3 : Diagnostic
     pdf.ln(10)
     pdf.set_font("Arial", 'B', 16)
     pdf.cell(0, 10, "3. DIAGNOSTIC", 0, 1, 'L')
     pdf.set_font("Arial", 'I', 11)
     pdf.ln(5)
     pdf.multi_cell(0, 10, note.replace('<b>', '').replace('</b>', '').replace('<div class="analyst-box">', '').replace('</div>', ''))
+    
+    # Footer
+    pdf.set_y(-30)
+    pdf.set_font("Arial", 'I', 8)
+    pdf.set_text_color(120, 120, 120)
+    pdf.cell(0, 10, "Ce document est genere automatiquement par la plateforme Silvix. Les performances passees ne garantissent pas les resultats futurs.", 0, 0, 'C')
+    
     return pdf.output(dest='S').encode('latin-1', 'replace')
 
 # MOTEUUUUUUR DE DONNÉES
@@ -82,10 +98,12 @@ def load_all_data(tickers):
     final_df.columns = [str(c) for c in final_df.columns]
     return final_df
 
-# NAVIGATION 
+# LA NAVIGATION 
 if 'page' not in st.session_state: st.session_state.page = "MARKET"
+# pour éviter l'AttributeError
+if 'user_poids' not in st.session_state: st.session_state.user_poids = None
 
-# HEADER 
+#  HEADER 
 t_col1, t_col2, t_col3 = st.columns([1, 3, 1])
 with t_col1:
     if os.path.exists(logo_path): st.image(logo_path, width=220)
@@ -121,7 +139,7 @@ if st.session_state.page == "MARKET":
         st.plotly_chart(fig, use_container_width=True)
         st.markdown('<div class="analyst-box">Analyse : La performance relative permet d’évaluer la force du momentum des actifs sélectionnés par rapport à l’indice de référence (^GSPC).</div>', unsafe_allow_html=True)
 
-# PAGE 2 : PORTEFEUILLE
+# LA PAGE 2 : PORTEFEUILLE
 elif st.session_state.page == "PORTFOLIO":
     st.subheader("Stratégie d'allocation")
     c_side, c_main = st.columns([1, 3.2])
@@ -170,8 +188,6 @@ elif st.session_state.page == "PORTFOLIO":
                 m3.metric("Ratio de sharpe", f"{sharpe:.2f}")
                 m4.metric("VaR (95%, 1 jour)", f"{var_95:,.0f} $")
                 
-                # GRAPHE CONTRIBUUUTION AU RISQUE 
-                # je calcule la volatilité pondérée de chaque actif
                 vol_contrib = (rets.std() * np.sqrt(252)) * w_final
                 df_risk = pd.DataFrame({'Actif': assets_actifs, 'Contribution': vol_contrib})
                 fig_risk = px.bar(df_risk, x='Contribution', y='Actif', orientation='h', title="Contribution Individuelle au Risque", 
@@ -180,7 +196,6 @@ elif st.session_state.page == "PORTFOLIO":
                                        plot_bgcolor='rgba(0,0,0,0)', xaxis_title=None, yaxis_title=None)
                 st.plotly_chart(fig_risk, use_container_width=True)
 
-            # LE BENCHMARKING 
             cum_bench = (1 + df_p['^GSPC'].pct_change().dropna()).cumprod() * capital
             fig_growth = go.Figure()
             fig_growth.add_trace(go.Scatter(x=cum_ret.index, y=cum_ret*capital, name="Mon Portefeuille", line=dict(color='#c2a878', width=3)))
@@ -234,6 +249,6 @@ elif st.session_state.page == "OPTIM":
         cols = st.columns(len(st.session_state.user_assets))
         for i, a in enumerate(st.session_state.user_assets): cols[i].metric(f"Idéal {a}", f"{weights_record[idx_max][i]:.1%}")
 
-# FOOTER
+# LEFOOTER 
 st.markdown('<div class="glow-line"></div>', unsafe_allow_html=True)
 st.markdown(f"<div style='text-align:center; color:#444; font-size:11px; padding-bottom:30px;'>© 2026 SILVIX TERMINAL | PLATFORME D'ANALYSE FINANCIÈRE | CONÇU PAR ALI AMAR FETTA</div>", unsafe_allow_html=True)
